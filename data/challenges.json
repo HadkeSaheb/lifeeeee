@@ -1,3 +1,16 @@
 {
-  "challenges": []
+  "challenges": [
+    {
+      "id": "chal_1796478634820",
+      "title": "CIE-2",
+      "description": "Insta doom scroll band, sirf padhai",
+      "category": "learning",
+      "startDate": "2026-12-07",
+      "endDate": "2026-12-11",
+      "reward": "Blunder",
+      "rewardClaimed": false,
+      "completedDates": [],
+      "createdAt": "2026-12-05T13:50:34.821Z"
+    }
+  ]
 }
