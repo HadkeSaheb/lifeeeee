@@ -1,0 +1,23 @@
+{
+  "challenges": [
+    {
+      "id": "chal_1794850867953",
+      "title": "NO FAP",
+      "description": "Just control",
+      "category": "detox",
+      "startDate": "2026-11-17",
+      "endDate": "2026-12-07",
+      "reward": "Dekhenge baadme",
+      "rewardClaimed": false,
+      "completedDates": [
+        "2026-11-17",
+        "2026-11-18",
+        "2026-11-19",
+        "2026-11-20",
+        "2026-11-21",
+        "2026-11-22"
+      ],
+      "createdAt": "2026-11-16T17:41:07.953Z"
+    }
+  ]
+}
