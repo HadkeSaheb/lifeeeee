@@ -1,0 +1,43 @@
+.ritual-cover,.ritual-heading,.ritual-month-head,.ritual-month-head>div,.ritual-data,.ritual-data>*{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ritual-cover{background-color:#bde4c9;background-image:radial-gradient(#54806138 .8px,transparent .9px);background-size:7px 7px;color:#203929;border-radius:24px;padding:clamp(20px,3vw,42px)}
+.workspace-body .ritual-cover h1{font-size:clamp(42px,5vw,78px);margin:9px 0 17px;color:#203929}.ritual-manage{background:#263c2c;color:#edfcdf;padding:10px 15px;border-radius:30px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:650}
+.ritual-ring{display:grid;place-items:center;flex:none;width:clamp(86px,12vw,155px);aspect-ratio:1;border-radius:50%}.ritual-ring>div{width:82%;height:82%;display:grid;align-content:center;justify-items:center;border-radius:50%;background:#cbead3}.ritual-ring strong{font:italic 800 clamp(28px,4vw,60px)/1 var(--display)}.ritual-ring strong small{font-size:.5em}.ritual-ring span{font-size:12px}
+.ritual-panel{padding:clamp(16px,2vw,28px);border-radius:20px;background:var(--panel);border:1px solid var(--edge);min-width:0}
+.ritual-heading h2,.ritual-heading h3,.ritual-month-head h2,.ritual-matrix summary{font:italic 800 clamp(24px,2.4vw,38px)/1 var(--display);text-transform:uppercase}
+.ritual-heading>span,.ritual-caption,.ritual-empty,.ritual-trend>p,.ritual-list small{font-size:13px;color:var(--sub)}.ritual-empty,.ritual-caption{margin-top:14px}
+.ritual-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;margin-top:16px}.ritual-list button{border:1px solid var(--edge);background:var(--paper);border-radius:13px;display:flex;align-items:center;gap:10px;padding:13px;text-align:left}.ritual-list i{width:9px;height:9px;border-radius:50%;flex:none}.ritual-list span{flex:1;min-width:0;overflow-wrap:anywhere}.ritual-list small{display:block}.ritual-list b{width:25px;height:25px;border:1px solid var(--edge);border-radius:50%;display:grid;place-items:center}.ritual-list [aria-pressed=true] b,.ritual-calendar [aria-pressed=true]{background:#bde4c9;color:#213c2a}
+.ritual-month-head{flex-wrap:wrap}.ritual-month-head>div,.ritual-data{gap:5px;flex-wrap:wrap}.ritual-month-head button,.ritual-month-head input,.ritual-data>* , .ritual-heading select{border-radius:12px;border:1px solid var(--edge);background:var(--panel);padding:8px;min-height:39px;font-size:14px}.ritual-heading select{max-width:55%}
+.ritual-columns{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}.ritual-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:16px}.ritual-calendar small{text-align:center;color:var(--sub)}.ritual-calendar button{position:relative;background:var(--paper);min-height:44px;border-radius:9px;font-size:14px}.ritual-calendar [aria-current=date]{outline:2px solid var(--gold-ink);outline-offset:-2px}.ritual-calendar button svg{position:absolute;bottom:2px;right:3px}.ritual-calendar button:disabled{opacity:.6}
+.ritual-trend>strong{display:block;font:italic 800 58px/1 var(--display);margin-top:21px}.ritual-chart{height:165px;margin-top:20px}.ritual-matrix summary{font-size:23px;cursor:pointer}.ritual-matrix-scroll{overflow:auto;margin-top:12px}.ritual-matrix-scroll>div{min-width:980px}.ritual-data{justify-content:flex-end}.ritual-data>*{justify-content:center;padding:8px 14px}
+@media(max-width:850px){.ritual-columns{grid-template-columns:1fr}.ritual-chart{height:130px}}@media(max-width:450px){.ritual-cover{gap:6px;padding:16px}.ritual-cover .section-kicker{letter-spacing:.06em}.ritual-heading{flex-wrap:wrap}.ritual-heading>span{font-size:12px}}
+/* Alpine journal */
+.ridge-cover{position:relative;isolation:isolate;overflow:hidden;padding:clamp(19px,3vw,42px);border:1px solid #718371;border-radius:22px;color:#f9f8e8;background:#24362f url('/habit-ridge.webp') center 54%/cover;box-shadow:0 3px 0 #0003}
+.ridge-cover:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#17271fed,transparent 85%),linear-gradient(0deg,#0f1c18c9,transparent 35%)}
+.ridge-top,.ridge-foot,.ridge-top span,.ridge-top button{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ridge-top span,.ridge-foot span{font:650 12px "DM Sans",sans-serif;letter-spacing:.06em}
+.ridge-top span{letter-spacing:.15em;text-transform:uppercase}.ridge-top svg{color:#e4ef9e}
+.ridge-top button{background:#e5efa2;color:#263326;font-weight:750;padding:10px 15px;border-radius:24px;font-size:13px}.ridge-top button svg{color:inherit}
+.workspace-body .ridge-cover h1{font:italic 800 clamp(64px,7.5vw,116px)/.81 var(--display);letter-spacing:-.04em;margin:22px 0 26px;color:#f8f5e4}.ridge-cover h1 em{color:#dceba2}
+.ridge-foot{border-top:1px solid #e2ebcd60;padding-top:12px;flex-wrap:wrap}
+.practice-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px}
+.practice-today,.practice-week{min-width:0;border-radius:19px;padding:clamp(17px,2vw,28px)}
+.practice-today{background:#e9e4ce;color:#292b23;background-image:linear-gradient(90deg,transparent 10px,#bb98903b 11px,transparent 12px)}
+.practice-week{background:#263d34;color:#f0f5da}
+.practice-start>p{margin:13px 0;font-size:16px}.practice-start>div{display:flex;flex-wrap:wrap;gap:7px}.practice-start button{display:inline-flex;gap:4px;align-items:center;border-radius:18px;background:#faf6e4;border:1px solid #b9b6a3;padding:8px 11px;font-size:13px}.practice-start .practice-custom{padding:9px 0 0;background:transparent;border:0;text-decoration:underline;text-underline-offset:3px}
+.practice-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}.practice-bars button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 0;color:#c8d4c1;border:1px solid transparent;border-radius:10px}.practice-bars button:hover{background:#344c40}.practice-bars button[aria-pressed=true]{border-color:#cbdc95;background:#314c3c;color:#f4ffcf}.practice-bars span,.practice-bars small{font-size:11px}.practice-bars i{position:relative;overflow:hidden;width:min(20px,65%);height:43px;border-radius:4px;background:repeating-linear-gradient(-45deg,#647d65 0px 1px,#445d4c 1px 5px)}.practice-bars b{position:absolute;bottom:0;left:0;right:0;background:#dceb9d;transition:height .18s}.practice-week .ritual-heading>span{color:#cfdbc6}
+.practice-today .ritual-list{grid-template-columns:1fr;gap:0}.practice-today .ritual-list button{border:0;border-top:1px solid #bcbcab;border-radius:0;background:transparent;color:#282d22;min-height:57px}.practice-today .ritual-list small{color:#606357}.practice-today .ritual-list b{border-color:#85887a}.practice-today .ritual-list [aria-pressed=true] b{background:#334f39;color:#eff9d2}
+.practice-page .ritual-trend{background:#d9cdf0;color:#382c46}.ritual-trend .ritual-heading>span,.ritual-trend>p{color:#594868}.practice-page .ritual-trend>strong{font-size:76px}.practice-page .ritual-calendar [aria-pressed=true]{background:#cdda9d;color:#283822}.practice-page .ritual-calendar [aria-current=date]{outline-color:#9e8350}
+.practice-insights>div{border-radius:15px;box-shadow:none}.practice-page .ritual-month-head{border-top:1px solid var(--edge);padding-top:20px}
+@media(max-width:760px){.practice-grid{grid-template-columns:1fr;gap:10px}.practice-page{gap:15px}.ridge-cover{background-position:62% center}.ridge-foot span{font-size:11px}.practice-bars i{height:31px}.practice-start button{min-height:40px}}
+@media(min-width:761px){
+  .practice-week{display:flex;flex-direction:column}
+  .practice-bars{flex:1;align-items:stretch}
+  .practice-bars button{min-height:0}
+  .practice-bars i{flex:1 1 auto;height:auto;min-height:43px;width:min(38%,42px)}
+}
+.ritual-calendar .calendar-count{display:block;font-size:10px;line-height:1.1;color:inherit}
+.ritual-calendar button[data-complete=true]{background:#cdda9d;color:#283822}
+.ritual-calendar button[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--gold-ink)}
+.aggregate-day{display:grid;gap:4px;margin-top:14px;padding-top:12px;border-top:1px solid var(--edge)}
+.aggregate-day label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;overflow-wrap:anywhere}
+.aggregate-day input{width:18px;height:18px;accent-color:#7c995e}

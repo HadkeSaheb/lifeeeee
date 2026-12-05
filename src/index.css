@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@import "./studio.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: Georgia, ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-script: "Caveat", cursive, sans-serif;
+}
+
+.font-handwriting {
+  font-family: 'Caveat', cursive, sans-serif;
+}
+
+@layer base {
+  :root {
+    --bg-main: #000000;
+    --bg-secondary: #050505;
+    --bg-sidebar: #0a0a0a;
+    --text-primary: #f4f4f5;
+    --text-secondary: #71717a;
+    --border-color: rgba(255, 255, 255, 0.05);
+  }
+
+  .theme-light {
+    --bg-main: #fcfcfc;
+    --bg-secondary: #f4f4f5;
+    --bg-sidebar: #ffffff;
+    --text-primary: #18181b;
+    --text-secondary: #52525b;
+    --border-color: rgba(0, 0, 0, 0.05);
+  }
+
+  body {
+    @apply transition-colors duration-300 antialiased selection:bg-zinc-800 selection:text-white;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+::-webkit-scrollbar-thumb {
+  background: #222222;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #333333;
+}
+
+.custom-scrollbar-horizontal::-webkit-scrollbar {
+  height: 6px;
+}
+.custom-scrollbar-horizontal::-webkit-scrollbar-thumb {
+  background: #1a1a1a;
+}
+.custom-scrollbar-horizontal::-webkit-scrollbar-thumb:hover {
+  background: #222222;
+}
+
+/* Remove number input spinner arrows across browsers */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
