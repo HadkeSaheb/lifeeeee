@@ -128,6 +128,7 @@ export function mapStorageKeyToFilePath(key: string): string | null {
   if (key === 'lifeos_memories_master') return 'data/memories.json';
   if (key === 'lifeos_challenges_master') return 'data/challenges.json';
   if (key === 'lifeos_strategic_goals_2026') return 'data/strategic-goals.json';
+  if (key === 'lifeos_notepad_master') return 'data/notepad.json';
   if (key.startsWith('lifeos_daily_log_')) {
     const dateStr = key.replace('lifeos_daily_log_', '');
     return getDailyLogPathForDate(dateStr);
@@ -452,6 +453,7 @@ export async function pushAllPendingFiles(): Promise<boolean> {
       'lifeos_memories_master',
       'lifeos_challenges_master',
       'lifeos_strategic_goals_2026',
+      'lifeos_notepad_master',
     ];
     for (const k of keysToCheck) {
       if (localStorage.getItem(k)) {
@@ -572,6 +574,7 @@ export async function pushAllPendingFiles(): Promise<boolean> {
     else if (filePath === 'data/memories.json') contentToPush = localStorage.getItem('lifeos_memories_master');
     else if (filePath === 'data/challenges.json') contentToPush = localStorage.getItem('lifeos_challenges_master');
     else if (filePath === 'data/strategic-goals.json') contentToPush = localStorage.getItem('lifeos_strategic_goals_2026');
+    else if (filePath === 'data/notepad.json') contentToPush = localStorage.getItem('lifeos_notepad_master');
     else if (parseDailyLogPath(filePath)) {
       contentToPush = await buildMonthlyLogJson(filePath);
     }
