@@ -1,0 +1,723 @@
+.workspace-body .notepad-room {
+  --jacket: #efe2b8;
+  --pigment: #2e2918;
+  --sheet: color-mix(in srgb, var(--jacket) 8%, var(--panel));
+  gap: 20px;
+}
+
+.workspace-body .notepad-room .collection-head {
+  background: radial-gradient(ellipse at 92% 110%, #dfd09e, transparent 62%), #efe2b8;
+  color: #2e2918;
+  --pigment: #2e2918;
+  --jacket: #efe2b8;
+  grid-template-columns: minmax(0, 1.25fr) minmax(200px, 0.65fr);
+  border-color: rgba(46, 41, 24, 0.16);
+}
+
+.workspace-body .notepad-room .collection-head h1 {
+  color: #262112;
+}
+
+.notepad-room .collection-add {
+  background: #262112;
+  color: #fdf8e6;
+}
+
+/* Tactile pocket pad widget inside the CollectionHeader */
+.notepad-pad-card {
+  position: relative;
+  width: min(100%, 300px);
+  justify-self: end;
+  display: grid;
+  gap: 8px;
+  color: #2a2414;
+  background: #fdf8e4;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 23px,
+    rgba(130, 114, 64, 0.16) 23px,
+    rgba(130, 114, 64, 0.16) 24px
+  );
+  border-radius: 6px 14px 14px 6px;
+  border: 1px solid rgba(46, 41, 24, 0.22);
+  border-top: 8px solid #352f1c;
+  box-shadow: 4px 6px 0 rgba(46, 41, 24, 0.16);
+  padding: 16px 18px 14px;
+  transform: rotate(1.5deg);
+}
+
+.notepad-pad-kicker {
+  font: 700 10px/1.3 ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #6b5e38;
+}
+
+.notepad-pad-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px dashed rgba(94, 81, 44, 0.28);
+}
+
+.notepad-pad-stats strong {
+  display: block;
+  font: italic 800 clamp(22px, 2.2vw, 30px)/1 var(--display);
+  color: #241f11;
+  font-variant-numeric: tabular-nums;
+}
+
+.notepad-pad-stats span {
+  font-size: 11px;
+  color: #5b5030;
+}
+
+.notepad-pad-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #262112;
+  padding: 4px 0;
+  min-height: 32px;
+}
+
+.notepad-pad-action:hover {
+  text-decoration: underline;
+}
+
+/* Instant Scratchpad */
+.notepad-scratchpad {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.notepad-scratchpad-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--edge);
+  background: color-mix(in srgb, var(--gold) 6%, var(--panel));
+}
+
+.notepad-scratchpad-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.notepad-scratchpad-title h2 {
+  font: italic 800 22px/1.05 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.notepad-scratchpad-meta {
+  font-size: 12px;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.notepad-scratchpad-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.notepad-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  min-height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--edge);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.notepad-btn-ghost:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+}
+
+.notepad-btn-ghost:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.notepad-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  min-height: 34px;
+  border-radius: 10px;
+  background: var(--gold);
+  color: #241f11;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: filter 0.14s ease;
+}
+
+.notepad-btn-primary:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.notepad-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.notepad-scratchpad-area {
+  width: 100%;
+  min-height: 112px;
+  padding: 16px 18px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
+  resize: vertical;
+  border: 0;
+  outline: none;
+}
+
+.notepad-scratchpad-area::placeholder {
+  color: var(--sub);
+  opacity: 0.75;
+}
+
+/* Toolbar & Filters */
+.notepad-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notepad-toolbar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notepad-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--edge);
+  background: var(--panel);
+}
+
+.notepad-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sub);
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.notepad-tab-btn:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.notepad-tab-btn[aria-pressed="true"] {
+  background: var(--gold);
+  color: #241f11;
+  font-weight: 700;
+}
+
+.notepad-tab-count {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.notepad-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.notepad-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 220px;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  background: var(--panel);
+  color: var(--sub);
+}
+
+.notepad-search input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  outline: none;
+}
+
+.notepad-search input::placeholder {
+  color: var(--sub);
+}
+
+.notepad-select {
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.notepad-view-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  background: var(--panel);
+  gap: 2px;
+}
+
+.notepad-view-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sub);
+  white-space: nowrap;
+}
+
+.notepad-view-toggle button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ink) 10%, var(--panel));
+  color: var(--ink);
+}
+
+/* Section Label */
+.notepad-section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.notepad-section-header h3 {
+  font: italic 800 22px/1 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin: 0;
+  white-space: nowrap;
+}
+
+.notepad-section-header span {
+  font: 600 12px/1 ui-monospace, monospace;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.notepad-section-header i {
+  flex: 1;
+  height: 1px;
+  background: var(--edge);
+}
+
+/* Note Cards Grid */
+.notepad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 1120px) {
+  .notepad-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .notepad-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.notepad-card {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-top: 3px solid var(--note-accent, var(--edge));
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.notepad-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--ink) 22%, var(--edge));
+}
+
+.notepad-card[data-tone="amber"] {
+  --note-accent: #e4b644;
+  background: color-mix(in srgb, #e4b644 5%, var(--panel));
+}
+
+.notepad-card[data-tone="emerald"] {
+  --note-accent: #52b788;
+  background: color-mix(in srgb, #52b788 5%, var(--panel));
+}
+
+.notepad-card[data-tone="sky"] {
+  --note-accent: #5aa9e6;
+  background: color-mix(in srgb, #5aa9e6 5%, var(--panel));
+}
+
+.notepad-card[data-tone="rose"] {
+  --note-accent: #e07a95;
+  background: color-mix(in srgb, #e07a95 5%, var(--panel));
+}
+
+.notepad-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.notepad-card-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notepad-card-kicker strong {
+  font-weight: 700;
+  color: var(--ink);
+  text-transform: capitalize;
+}
+
+.notepad-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.notepad-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--sub);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.notepad-icon-btn:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+}
+
+.notepad-icon-btn[data-active="true"] {
+  color: var(--gold-ink);
+}
+
+.notepad-icon-btn.danger:hover {
+  color: #e11d48;
+  background: rgba(225, 29, 72, 0.1);
+}
+
+.notepad-card-title {
+  font-family: Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--ink);
+  margin: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.notepad-card-body {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--sub);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.notepad-card-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--edge);
+}
+
+.notepad-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink);
+  padding: 2px 0;
+}
+
+.notepad-check-row[data-done="true"] span {
+  text-decoration: line-through;
+  color: var(--sub);
+}
+
+.notepad-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.notepad-tag-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--sub);
+}
+
+/* Split Desk View */
+.notepad-desk {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 920px) {
+  .notepad-desk {
+    grid-template-columns: 1fr;
+  }
+}
+
+.notepad-desk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: 8px;
+  max-height: 680px;
+  overflow-y: auto;
+}
+
+.notepad-desk-item {
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.notepad-desk-item:hover {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.notepad-desk-item[aria-current="true"] {
+  background: color-mix(in srgb, var(--gold) 12%, var(--panel));
+  border-color: color-mix(in srgb, var(--gold) 45%, var(--edge));
+}
+
+.notepad-desk-item strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notepad-desk-item p {
+  font-size: 12px;
+  color: var(--sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0;
+}
+
+.notepad-desk-item span {
+  font-size: 11px;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.notepad-desk-editor {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 520px;
+}
+
+.notepad-editor-title {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 10px;
+  font-family: Georgia, serif;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 700;
+  color: var(--ink);
+  outline: none;
+}
+
+.notepad-editor-textarea {
+  width: 100%;
+  flex: 1;
+  min-height: 260px;
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.7;
+  resize: vertical;
+  outline: none;
+}
+
+.notepad-markdown-preview {
+  flex: 1;
+  min-height: 260px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.notepad-markdown-preview h1,
+.notepad-markdown-preview h2,
+.notepad-markdown-preview h3 {
+  font-family: Georgia, serif;
+  font-weight: 700;
+  margin: 14px 0 6px;
+  text-transform: none;
+  font-style: normal;
+}
+
+.notepad-markdown-preview ul,
+.notepad-markdown-preview ol {
+  padding-left: 20px;
+  margin: 8px 0;
+  list-style: revert;
+}
+
+.notepad-markdown-preview code {
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+/* Modal adjustments */
+.notepad-modal-surface {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-top: 4px solid var(--gold);
+  border-radius: 20px;
+}
+
+.notepad-input {
+  width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  padding: 10px 13px;
+  color: var(--ink);
+  font-size: 15px;
+  outline: none;
+}
+
+.notepad-input:focus {
+  border-color: var(--gold-ink);
+}
+
+@media (max-width: 639px) {
+  .workspace-body .notepad-room .collection-head {
+    grid-template-columns: 1fr;
+    padding: 20px 16px;
+    gap: 16px;
+  }
+
+  .notepad-pad-card {
+    width: 100%;
+    transform: none;
+  }
+}
