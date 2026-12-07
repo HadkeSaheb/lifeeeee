@@ -17,6 +17,7 @@ const Planning = lazy(() => import('./components/Planning').then(module => ({ de
 const Wealth = lazy(() => import('./components/Wealth').then(module => ({ default: module.Wealth })));
 const Memories = lazy(() => import('./components/Memories').then(module => ({ default: module.Memories })));
 const Challenges = lazy(() => import('./components/Challenges').then(module => ({ default: module.Challenges })));
+const Notepad = lazy(() => import('./components/Notepad').then(module => ({ default: module.Notepad })));
 import { AppLock } from './components/AppLock';
 import { FakeFaceLock } from './components/FakeFaceLock';
 import { GitHubSettingsSection } from './components/GitHubSettingsSection';
@@ -216,6 +217,8 @@ export default function App() {
               <Rulebook />
             ) : activeTab === 'knowledge-vault' ? (
               <KnowledgeVault />
+            ) : activeTab === 'notepad' ? (
+              <Notepad />
             ) : (
               <>
                 {/* Placeholder Content for other tabs */}
