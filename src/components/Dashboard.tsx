@@ -26,7 +26,8 @@ import {
   ListTodo,
   CheckCheck,
   PenTool,
-  Trash2
+  Trash2,
+  StickyNote
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import initialHabitsData from '../../data/habit.json';
@@ -377,6 +378,7 @@ export function Dashboard({ onDayClick, onNavigate }: DashboardProps) {
           {id:'planning',title:'Planning',desc:'Maps & ideas',icon:Compass,tone:'lilac'},
           {id:'wealth',title:'Wealth',desc:'Ledger & budget',icon:Wallet,tone:'sand'},
           {id:'rulebook',title:'Rulebook',desc:`${rules.length} principles`,icon:BookOpen,tone:'sky'},
+          {id:'notepad',title:'Notepad',desc:'Notes & ideas',icon:StickyNote,tone:'rose'},
         ].map(item=><button key={item.id} className={'workspace-tile '+item.tone} onClick={() => onNavigate?.(item.id)}>
           <item.icon size={21}/><b>{item.title}</b><small>{item.desc}</small>
         </button>)}</div>
