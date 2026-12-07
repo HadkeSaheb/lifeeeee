@@ -14,7 +14,8 @@ import {
   Wallet, 
   Camera,
   Brain,
-  Trophy
+  Trophy,
+  StickyNote
 } from 'lucide-react';
 
 export const navItems = [
@@ -28,6 +29,7 @@ export const navItems = [
   { name: 'Life Checklist', icon: ListTodo, id: 'life-checklist', color: 'text-cyan-400', bg: 'bg-cyan-400/10', indicator: 'bg-cyan-400' },
   { name: 'Rulebook', icon: Book, id: 'rulebook', color: 'text-orange-400', bg: 'bg-orange-400/10', indicator: 'bg-orange-400' },
   { name: 'Knowledge Vault', icon: Brain, id: 'knowledge-vault', color: 'text-rose-400', bg: 'bg-rose-400/10', indicator: 'bg-rose-400' },
+  { name: 'Notepad', icon: StickyNote, id: 'notepad', color: 'text-amber-300', bg: 'bg-amber-300/10', indicator: 'bg-amber-300' },
 ];
 
 interface SidebarProps {
