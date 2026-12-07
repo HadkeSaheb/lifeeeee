@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import Markdown from 'react-markdown';
 import {
   StickyNote,
@@ -28,13 +28,28 @@ import {
   AlertCircle,
   Sparkles,
   Code2,
+  Archive,
+  ArchiveRestore,
+  Maximize2,
+  Minimize2,
+  Bold,
+  Italic,
+  Heading2,
+  List,
+  Quote,
+  Code,
+  Clock,
+  CopyPlus,
+  FileText,
+  AlignLeft,
+  Undo2,
 } from 'lucide-react';
 import { CollectionHeader } from './CollectionHeader';
 import initialNotepadData from '../../data/notepad.json';
 import './notepad-desk.css';
 
 export type NoteCategory = 'important' | 'ideas' | 'random' | 'snippets';
-export type NoteTone = 'default' | 'amber' | 'emerald' | 'sky' | 'rose';
+export type NoteTone = 'default' | 'amber' | 'emerald' | 'sky' | 'rose' | 'violet';
 
 export interface NoteChecklistItem {
   id: string;
@@ -49,6 +64,7 @@ export interface NoteItem {
   category: NoteCategory;
   pinned: boolean;
   starred: boolean;
+  archived?: boolean;
   color: NoteTone;
   tags: string[];
   checklist: NoteChecklistItem[];
@@ -59,6 +75,17 @@ export interface NoteItem {
 export interface NotepadData {
   scratchpad: string;
   notes: NoteItem[];
+}
+
+interface NoteTemplate {
+  id: string;
+  label: string;
+  category: NoteCategory;
+  color: NoteTone;
+  title: string;
+  content: string;
+  tags: string;
+  checklist: string[];
 }
 
 const STORAGE_KEY = 'lifeos_notepad_master';
@@ -77,6 +104,50 @@ const TONE_SWATCHES: Array<{ id: NoteTone; label: string; hex: string }> = [
   { id: 'emerald', label: 'Sage', hex: '#52b788' },
   { id: 'sky', label: 'Sky', hex: '#5aa9e6' },
   { id: 'rose', label: 'Rose', hex: '#e07a95' },
+  { id: 'violet', label: 'Violet', hex: '#9b87f5' },
+];
+
+const NOTE_TEMPLATES: NoteTemplate[] = [
+  {
+    id: 'idea-spark',
+    label: 'Idea spark',
+    category: 'ideas',
+    color: 'sky',
+    title: 'New idea: ',
+    content: '## Why it matters\n\n\n## Next tiny step\n- ',
+    tags: 'idea, spark',
+    checklist: [],
+  },
+  {
+    id: 'important-list',
+    label: 'Action checklist',
+    category: 'important',
+    color: 'amber',
+    title: 'Important things to handle',
+    content: 'Key context or deadline notes:',
+    tags: 'priority',
+    checklist: ['First step', 'Follow up', 'Confirm done'],
+  },
+  {
+    id: 'brainstorm',
+    label: 'Brain dump',
+    category: 'random',
+    color: 'violet',
+    title: 'Thoughts & observations',
+    content: '- \n- \n- ',
+    tags: 'thoughts',
+    checklist: [],
+  },
+  {
+    id: 'snippet',
+    label: 'Code / command',
+    category: 'snippets',
+    color: 'emerald',
+    title: 'Snippet: ',
+    content: '```\n# paste command or snippet here\n```\n\nWhen to use:',
+    tags: 'snippet, reference',
+    checklist: [],
+  },
 ];
 
 function formatRelativeDate(iso: string): string {
@@ -87,6 +158,11 @@ function formatRelativeDate(iso: string): string {
     month: 'short',
     year: date.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined,
   });
+}
+
+function countWords(text: string): number {
+  const trimmed = text.trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
 }
 
 function normalizeNotepadData(raw: unknown): NotepadData {
@@ -103,7 +179,8 @@ function normalizeNotepadData(raw: unknown): NotepadData {
           : 'random') as NoteCategory,
         pinned: Boolean(n.pinned),
         starred: Boolean(n.starred),
-        color: (['default', 'amber', 'emerald', 'sky', 'rose'].includes(n.color as string)
+        archived: Boolean(n.archived),
+        color: (['default', 'amber', 'emerald', 'sky', 'rose', 'violet'].includes(n.color as string)
           ? n.color
           : 'default') as NoteTone,
         tags: Array.isArray(n.tags) ? n.tags.map(String).filter(Boolean) : [],
@@ -138,30 +215,39 @@ export function Notepad() {
     return normalizeNotepadData(initialNotepadData);
   });
 
+  // Filters & view preferences
   const [activeCategory, setActiveCategory] = useState<'all' | NoteCategory>('all');
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [onlyStarred, setOnlyStarred] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'updated' | 'newest' | 'title'>('updated');
   const [viewMode, setViewMode] = useState<'grid' | 'desk'>('grid');
-  const [scratchpadOpen, setScratchpadOpen] = useState(true);
-  const [selectedNoteId, setSelectedNoteId] = useState<string | null>(() => {
-    return data.notes[0]?.id || null;
-  });
 
-  // Editor / Preview state for Desk mode
+  // Scratchpad preferences
+  const [scratchpadOpen, setScratchpadOpen] = useState(true);
+  const [scratchpadRuled, setScratchpadRuled] = useState(true);
+  const [scratchpadMono, setScratchpadMono] = useState(false);
+  const [scratchpadCopied, setScratchpadCopied] = useState(false);
+  const [scratchpadTargetCategory, setScratchpadTargetCategory] = useState<NoteCategory>('random');
+
+  // Split Desk & Focus Mode
+  const [selectedNoteId, setSelectedNoteId] = useState<string | null>(() => data.notes[0]?.id || null);
   const [deskPreview, setDeskPreview] = useState(false);
   const [deskNewChecklistText, setDeskNewChecklistText] = useState('');
+  const [focusNoteId, setFocusNoteId] = useState<string | null>(null);
+  const [focusViewMode, setFocusViewMode] = useState<'edit' | 'split' | 'preview'>('split');
 
-  // Modal states
+  // Modals
   const [isEditorModalOpen, setIsEditorModalOpen] = useState(false);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [isJsonModalOpen, setIsJsonModalOpen] = useState(false);
 
-  // Feedback states
+  // Feedback & Undo Delete
   const [quickCopied, setQuickCopied] = useState(false);
   const [copiedNoteId, setCopiedNoteId] = useState<string | null>(null);
-  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
+  const [deletedUndo, setDeletedUndo] = useState<{ note: NoteItem; index: number } | null>(null);
 
   // Modal Form states
   const [formTitle, setFormTitle] = useState('');
@@ -176,14 +262,107 @@ export function Notepad() {
   const [formPreviewMarkdown, setFormPreviewMarkdown] = useState(false);
 
   const scratchpadRef = useRef<HTMLTextAreaElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const deskTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const focusTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const modalTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const undoTimerRef = useRef<number | null>(null);
 
-  const persistData = (next: NotepadData) => {
+  const persistData = useCallback((next: NotepadData) => {
     setData(next);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next, null, 2));
     } catch (err) {
       console.error('Failed to save notepad data:', err);
     }
+  }, []);
+
+  // Keyboard shortcuts: '/' or Cmd/Ctrl+K -> focus search; 'n' -> new note; 'Escape' -> close overlays
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+
+      if (e.key === 'Escape') {
+        if (focusNoteId) {
+          setFocusNoteId(null);
+          return;
+        }
+        if (isEditorModalOpen) {
+          setIsEditorModalOpen(false);
+          return;
+        }
+        if (isJsonModalOpen) {
+          setIsJsonModalOpen(false);
+          return;
+        }
+      }
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        return;
+      }
+
+      if (!isTyping && e.key === '/') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      } else if (!isTyping && e.key.toLowerCase() === 'n' && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        openNewNoteModal();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [focusNoteId, isEditorModalOpen, isJsonModalOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+    };
+  }, []);
+
+  // Markdown formatting helper for any textarea
+  const insertMarkdownAt = (
+    textarea: HTMLTextAreaElement | null,
+    currentText: string,
+    onChange: (next: string) => void,
+    prefix: string,
+    suffix: string = ''
+  ) => {
+    if (!textarea) {
+      onChange(currentText + prefix + suffix);
+      return;
+    }
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selected = currentText.substring(start, end);
+    const replacement = prefix + selected + suffix;
+    const nextText = currentText.substring(0, start) + replacement + currentText.substring(end);
+    onChange(nextText);
+    requestAnimationFrame(() => {
+      textarea.focus();
+      const cursor = start + prefix.length + selected.length;
+      textarea.setSelectionRange(cursor, cursor);
+    });
+  };
+
+  const insertTimestampAt = (
+    textarea: HTMLTextAreaElement | null,
+    currentText: string,
+    onChange: (next: string) => void
+  ) => {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const stamp = `${currentText && !currentText.endsWith('\n') ? '\n' : ''}[${hh}:${mm}] `;
+    insertMarkdownAt(textarea, currentText, onChange, stamp);
   };
 
   // Scratchpad handlers
@@ -196,21 +375,29 @@ export function Notepad() {
     scratchpadRef.current?.focus();
   };
 
+  const handleCopyScratchpad = () => {
+    if (!data.scratchpad.trim()) return;
+    navigator.clipboard?.writeText(data.scratchpad).then(() => {
+      setScratchpadCopied(true);
+      setTimeout(() => setScratchpadCopied(false), 1800);
+    });
+  };
+
   const handlePromoteScratchpadToNote = () => {
     const trimmed = data.scratchpad.trim();
     if (!trimmed) return;
     const lines = trimmed.split('\n').map((l) => l.trim()).filter(Boolean);
-    const firstLine = lines[0] || 'Quick note';
+    const firstLine = lines[0]?.replace(/^#+\s*/, '') || 'Quick note';
     const inferredTitle = firstLine.length > 56 ? `${firstLine.slice(0, 56)}…` : firstLine;
     const now = new Date().toISOString();
     const newNote: NoteItem = {
       id: `note_${Date.now()}`,
       title: inferredTitle,
       content: trimmed,
-      category: activeCategory === 'all' ? 'random' : activeCategory,
-      pinned: false,
+      category: scratchpadTargetCategory,
+      pinned: scratchpadTargetCategory === 'important',
       starred: false,
-      color: 'amber',
+      color: scratchpadTargetCategory === 'important' ? 'amber' : 'default',
       tags: ['quick-capture'],
       checklist: [],
       createdAt: now,
@@ -218,13 +405,15 @@ export function Notepad() {
     };
     const nextNotes = [newNote, ...data.notes];
     persistData({ scratchpad: '', notes: nextNotes });
+    setShowArchived(false);
+    setActiveCategory('all');
     setSelectedNoteId(newNote.id);
   };
 
-  // Counts
+  // Counts & Tag Index
   const counts = useMemo(() => {
     const byCat: Record<'all' | NoteCategory, number> = {
-      all: data.notes.length,
+      all: 0,
       important: 0,
       ideas: 0,
       random: 0,
@@ -232,20 +421,44 @@ export function Notepad() {
     };
     let pinned = 0;
     let starred = 0;
+    let archived = 0;
+    let totalWords = countWords(data.scratchpad);
+
     for (const n of data.notes) {
+      if (n.archived) {
+        archived++;
+        continue;
+      }
+      byCat.all++;
       byCat[n.category] = (byCat[n.category] || 0) + 1;
       if (n.pinned) pinned++;
       if (n.starred) starred++;
+      totalWords += countWords(n.content) + countWords(n.title);
     }
-    return { byCat, pinned, starred };
-  }, [data.notes]);
+    return { byCat, pinned, starred, archived, totalWords };
+  }, [data.notes, data.scratchpad]);
+
+  const availableTags = useMemo(() => {
+    const tagMap = new Map<string, number>();
+    for (const n of data.notes) {
+      if (Boolean(n.archived) !== showArchived) continue;
+      for (const tag of n.tags) {
+        tagMap.set(tag, (tagMap.get(tag) || 0) + 1);
+      }
+    }
+    return Array.from(tagMap.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 14);
+  }, [data.notes, showArchived]);
 
   // Filtered and sorted notes
   const filteredNotes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = data.notes.filter((note) => {
-      if (activeCategory !== 'all' && note.category !== activeCategory) return false;
+      if (Boolean(note.archived) !== showArchived) return false;
+      if (!showArchived && activeCategory !== 'all' && note.category !== activeCategory) return false;
       if (onlyStarred && !note.starred) return false;
+      if (selectedTag && !note.tags.includes(selectedTag)) return false;
       if (!q) return true;
       return (
         note.title.toLowerCase().includes(q) ||
@@ -263,7 +476,7 @@ export function Notepad() {
     });
 
     return list;
-  }, [data.notes, activeCategory, onlyStarred, searchQuery, sortBy]);
+  }, [data.notes, showArchived, activeCategory, onlyStarred, selectedTag, searchQuery, sortBy]);
 
   const pinnedNotes = useMemo(() => filteredNotes.filter((n) => n.pinned), [filteredNotes]);
   const unpinnedNotes = useMemo(() => filteredNotes.filter((n) => !n.pinned), [filteredNotes]);
@@ -281,6 +494,11 @@ export function Notepad() {
     [data.notes, selectedNoteId]
   );
 
+  const focusNote = useMemo(
+    () => data.notes.find((n) => n.id === focusNoteId) || null,
+    [data.notes, focusNoteId]
+  );
+
   // Open create/edit modal
   const openNewNoteModal = (presetCategory?: NoteCategory) => {
     setEditingNoteId(null);
@@ -288,10 +506,31 @@ export function Notepad() {
     setFormCategory(presetCategory || (activeCategory === 'all' ? 'random' : activeCategory));
     setFormColor('default');
     setFormContent('');
-    setFormTags('');
+    setFormTags(selectedTag || '');
     setFormPinned(false);
     setFormStarred(false);
     setFormChecklist([]);
+    setFormChecklistInput('');
+    setFormPreviewMarkdown(false);
+    setIsEditorModalOpen(true);
+  };
+
+  const openFromTemplate = (tpl: NoteTemplate) => {
+    setEditingNoteId(null);
+    setFormTitle(tpl.title);
+    setFormCategory(tpl.category);
+    setFormColor(tpl.color);
+    setFormContent(tpl.content);
+    setFormTags(tpl.tags);
+    setFormPinned(false);
+    setFormStarred(false);
+    setFormChecklist(
+      tpl.checklist.map((text, idx) => ({
+        id: `chk_${Date.now()}_${idx}`,
+        text,
+        done: false,
+      }))
+    );
     setFormChecklistInput('');
     setFormPreviewMarkdown(false);
     setIsEditorModalOpen(true);
@@ -348,6 +587,7 @@ export function Notepad() {
         category: formCategory,
         pinned: formPinned,
         starred: formStarred,
+        archived: false,
         color: formColor,
         tags: cleanTags,
         checklist: formChecklist,
@@ -355,6 +595,7 @@ export function Notepad() {
         updatedAt: now,
       };
       persistData({ ...data, notes: [newNote, ...data.notes] });
+      setShowArchived(false);
       setSelectedNoteId(newNote.id);
     }
 
@@ -372,6 +613,29 @@ export function Notepad() {
     persistData({ ...data, notes: updated });
   };
 
+  const toggleArchive = (id: string) => {
+    const updated = data.notes.map((n) =>
+      n.id === id ? { ...n, archived: !n.archived, pinned: false } : n
+    );
+    persistData({ ...data, notes: updated });
+    if (focusNoteId === id) setFocusNoteId(null);
+  };
+
+  const duplicateNote = (note: NoteItem) => {
+    const now = new Date().toISOString();
+    const copy: NoteItem = {
+      ...note,
+      id: `note_${Date.now()}`,
+      title: `${note.title} (copy)`,
+      pinned: false,
+      checklist: note.checklist.map((c, idx) => ({ ...c, id: `chk_${Date.now()}_${idx}` })),
+      createdAt: now,
+      updatedAt: now,
+    };
+    persistData({ ...data, notes: [copy, ...data.notes] });
+    setSelectedNoteId(copy.id);
+  };
+
   const toggleChecklistItem = (noteId: string, itemId: string) => {
     const now = new Date().toISOString();
     const updated = data.notes.map((n) => {
@@ -385,7 +649,7 @@ export function Notepad() {
     persistData({ ...data, notes: updated });
   };
 
-  const updateDeskNoteField = <K extends keyof NoteItem>(noteId: string, field: K, value: NoteItem[K]) => {
+  const updateNoteField = <K extends keyof NoteItem>(noteId: string, field: K, value: NoteItem[K]) => {
     const now = new Date().toISOString();
     const updated = data.notes.map((n) =>
       n.id === noteId ? { ...n, [field]: value, updatedAt: now } : n
@@ -401,17 +665,40 @@ export function Notepad() {
       text: deskNewChecklistText.trim(),
       done: false,
     };
-    updateDeskNoteField(activeDeskNote.id, 'checklist', [...activeDeskNote.checklist, nextItem]);
+    updateNoteField(activeDeskNote.id, 'checklist', [...activeDeskNote.checklist, nextItem]);
     setDeskNewChecklistText('');
   };
 
   const handleDeleteNote = (id: string) => {
+    const idx = data.notes.findIndex((n) => n.id === id);
+    if (idx === -1) return;
+    const removed = data.notes[idx];
     const updated = data.notes.filter((n) => n.id !== id);
     persistData({ ...data, notes: updated });
-    setDeleteConfirmId(null);
+
     if (selectedNoteId === id) {
       setSelectedNoteId(updated[0]?.id || null);
     }
+    if (focusNoteId === id) {
+      setFocusNoteId(null);
+    }
+
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+    setDeletedUndo({ note: removed, index: idx });
+    undoTimerRef.current = window.setTimeout(() => {
+      setDeletedUndo(null);
+    }, 5500);
+  };
+
+  const handleUndoDelete = () => {
+    if (!deletedUndo) return;
+    const nextNotes = [...data.notes];
+    const insertAt = Math.min(deletedUndo.index, nextNotes.length);
+    nextNotes.splice(insertAt, 0, deletedUndo.note);
+    persistData({ ...data, notes: nextNotes });
+    setSelectedNoteId(deletedUndo.note.id);
+    setDeletedUndo(null);
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
   };
 
   const handleCopyNoteText = (note: NoteItem) => {
@@ -419,11 +706,33 @@ export function Notepad() {
       note.checklist.length > 0
         ? '\n\n' + note.checklist.map((c) => `- [${c.done ? 'x' : ' '}] ${c.text}`).join('\n')
         : '';
-    const text = `${note.title}\n\n${note.content}${checklistLines}`.trim();
+    const text = `# ${note.title}\n\n${note.content}${checklistLines}`.trim();
     navigator.clipboard?.writeText(text).then(() => {
       setCopiedNoteId(note.id);
       setTimeout(() => setCopiedNoteId(null), 1800);
     });
+  };
+
+  const handleDownloadMarkdown = (note: NoteItem) => {
+    const checklistLines =
+      note.checklist.length > 0
+        ? '\n\n## Checklist\n' + note.checklist.map((c) => `- [${c.done ? 'x' : ' '}] ${c.text}`).join('\n')
+        : '';
+    const tagsLine = note.tags.length > 0 ? `\n\nTags: ${note.tags.map((t) => `#${t}`).join(' ')}` : '';
+    const md = `# ${note.title}\n\n${note.content}${checklistLines}${tagsLine}\n`;
+    const slug = note.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '') || 'note';
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${slug}.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   };
 
   // Modal checklist helpers
@@ -480,21 +789,53 @@ export function Notepad() {
     setIsJsonModalOpen(false);
   };
 
-  const scratchpadWordCount = useMemo(() => {
-    const trimmed = data.scratchpad.trim();
-    return trimmed ? trimmed.split(/\s+/).length : 0;
-  }, [data.scratchpad]);
+  const scratchpadWordCount = useMemo(() => countWords(data.scratchpad), [data.scratchpad]);
 
   const resetFilters = () => {
     setActiveCategory('all');
+    setSelectedTag(null);
     setOnlyStarred(false);
+    setShowArchived(false);
     setSearchQuery('');
   };
 
+  const hasActiveFilters = Boolean(searchQuery || activeCategory !== 'all' || onlyStarred || selectedTag || showArchived);
+
+  const renderFormatBar = (
+    textareaRef: React.RefObject<HTMLTextAreaElement | null>,
+    text: string,
+    onChange: (next: string) => void
+  ) => (
+    <div className="notepad-format-bar" role="toolbar" aria-label="Markdown formatting">
+      <button type="button" title="Bold" onClick={() => insertMarkdownAt(textareaRef.current, text, onChange, '**', '**')}>
+        <Bold size={13} />
+      </button>
+      <button type="button" title="Italic" onClick={() => insertMarkdownAt(textareaRef.current, text, onChange, '*', '*')}>
+        <Italic size={13} />
+      </button>
+      <button type="button" title="Heading" onClick={() => insertMarkdownAt(textareaRef.current, text, onChange, '## ')}>
+        <Heading2 size={13} />
+      </button>
+      <button type="button" title="Bullet list" onClick={() => insertMarkdownAt(textareaRef.current, text, onChange, '- ')}>
+        <List size={13} />
+      </button>
+      <button type="button" title="Quote" onClick={() => insertMarkdownAt(textareaRef.current, text, onChange, '> ')}>
+        <Quote size={13} />
+      </button>
+      <button type="button" title="Inline code" onClick={() => insertMarkdownAt(textareaRef.current, text, onChange, '`', '`')}>
+        <Code size={13} />
+      </button>
+      <button type="button" title="Insert timestamp" onClick={() => insertTimestampAt(textareaRef.current, text, onChange)}>
+        <Clock size={13} />
+      </button>
+    </div>
+  );
+
   const renderNoteCard = (note: NoteItem) => {
-    const isDeletePending = deleteConfirmId === note.id;
     const isCopied = copiedNoteId === note.id;
     const completedChecks = note.checklist.filter((c) => c.done).length;
+    const checklistPct = note.checklist.length > 0 ? Math.round((completedChecks / note.checklist.length) * 100) : 0;
+    const words = countWords(note.content);
 
     return (
       <article key={note.id} className="notepad-card" data-tone={note.color || 'default'}>
@@ -503,6 +844,12 @@ export function Notepad() {
             <strong>{note.category}</strong>
             <span aria-hidden="true">·</span>
             <span>{formatRelativeDate(note.updatedAt)}</span>
+            {words > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{words}w</span>
+              </>
+            )}
           </div>
 
           <div className="notepad-card-actions">
@@ -529,6 +876,15 @@ export function Notepad() {
             <button
               type="button"
               className="notepad-icon-btn"
+              onClick={() => setFocusNoteId(note.id)}
+              title="Open focus writer"
+              aria-label="Open focus writer"
+            >
+              <Maximize2 size={14} />
+            </button>
+            <button
+              type="button"
+              className="notepad-icon-btn"
               onClick={() => handleCopyNoteText(note)}
               title="Copy note"
               aria-label="Copy note"
@@ -538,40 +894,30 @@ export function Notepad() {
             <button
               type="button"
               className="notepad-icon-btn"
-              onClick={() => openEditNoteModal(note)}
-              title="Edit note"
-              aria-label="Edit note"
+              onClick={() => duplicateNote(note)}
+              title="Duplicate note"
+              aria-label="Duplicate note"
             >
-              <Edit3 size={14} />
+              <CopyPlus size={14} />
             </button>
-            {isDeletePending ? (
-              <div className="flex items-center gap-1 ml-1">
-                <button
-                  type="button"
-                  onClick={() => handleDeleteNote(note.id)}
-                  className="px-2 py-1 rounded text-[11px] font-bold bg-rose-600 text-white"
-                >
-                  Delete
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteConfirmId(null)}
-                  className="px-1.5 py-1 rounded text-[11px] text-[var(--sub)]"
-                >
-                  Cancel
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                className="notepad-icon-btn danger"
-                onClick={() => setDeleteConfirmId(note.id)}
-                title="Delete note"
-                aria-label="Delete note"
-              >
-                <Trash2 size={14} />
-              </button>
-            )}
+            <button
+              type="button"
+              className="notepad-icon-btn"
+              onClick={() => toggleArchive(note.id)}
+              title={note.archived ? 'Restore from archive' : 'Archive note'}
+              aria-label={note.archived ? 'Restore from archive' : 'Archive note'}
+            >
+              {note.archived ? <ArchiveRestore size={14} /> : <Archive size={14} />}
+            </button>
+            <button
+              type="button"
+              className="notepad-icon-btn danger"
+              onClick={() => handleDeleteNote(note.id)}
+              title="Delete note"
+              aria-label="Delete note"
+            >
+              <Trash2 size={14} />
+            </button>
           </div>
         </div>
 
@@ -583,10 +929,17 @@ export function Notepad() {
           {note.title}
         </button>
 
-        {note.content.trim() && <p className="notepad-card-body">{note.content}</p>}
+        {note.content.trim() && (
+          <div className="notepad-card-body" onClick={() => openEditNoteModal(note)}>
+            <Markdown>{note.content}</Markdown>
+          </div>
+        )}
 
         {note.checklist.length > 0 && (
           <div className="notepad-card-checklist">
+            <div className="notepad-check-progress" aria-hidden="true">
+              <div style={{ width: `${checklistPct}%` }} />
+            </div>
             {note.checklist.slice(0, 4).map((item) => (
               <button
                 key={item.id}
@@ -615,23 +968,36 @@ export function Notepad() {
           </div>
         )}
 
-        {(note.tags.length > 0 || note.checklist.length > 0) && (
-          <div className="notepad-card-foot">
-            <div className="notepad-tag-line">
-              {note.tags.map((tag, idx) => (
+        <div className="notepad-card-foot">
+          <div className="notepad-tag-line">
+            {note.tags.length > 0 ? (
+              note.tags.map((tag, idx) => (
                 <React.Fragment key={tag}>
                   {idx > 0 && <span aria-hidden="true">·</span>}
-                  <span>#{tag}</span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTag((prev) => (prev === tag ? null : tag))}
+                  >
+                    #{tag}
+                  </button>
                 </React.Fragment>
-              ))}
-            </div>
+              ))
+            ) : (
+              <button type="button" onClick={() => openEditNoteModal(note)} className="inline-flex items-center gap-1">
+                <Edit3 size={11} />
+                <span>Edit</span>
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 font-mono tabular-nums text-[11px]">
             {note.checklist.length > 0 && (
-              <span className="font-mono tabular-nums text-[11px]">
+              <span>
                 {completedChecks}/{note.checklist.length} done
               </span>
             )}
           </div>
-        )}
+        </div>
       </article>
     );
   };
@@ -649,7 +1015,10 @@ export function Notepad() {
         onSync={() => setIsJsonModalOpen(true)}
       >
         <div className="notepad-pad-card">
-          <span className="notepad-pad-kicker">Pocket Pad</span>
+          <div className="notepad-pad-kicker">
+            <span>Pocket Pad</span>
+            <span>{counts.totalWords} words</span>
+          </div>
           <div className="notepad-pad-stats">
             <div>
               <strong>{counts.byCat.all}</strong>
@@ -664,18 +1033,21 @@ export function Notepad() {
               <span>Starred</span>
             </div>
           </div>
-          <button
-            type="button"
-            className="notepad-pad-action"
-            onClick={() => {
-              setScratchpadOpen(true);
-              requestAnimationFrame(() => scratchpadRef.current?.focus());
-            }}
-          >
-            <PenLine size={14} />
-            <span>Jot in scratchpad</span>
-            <ArrowUpRight size={14} />
-          </button>
+          <div className="notepad-pad-actions">
+            <button
+              type="button"
+              className="notepad-pad-action"
+              onClick={() => {
+                setScratchpadOpen(true);
+                requestAnimationFrame(() => scratchpadRef.current?.focus());
+              }}
+            >
+              <PenLine size={14} />
+              <span>Jot now</span>
+              <ArrowUpRight size={14} />
+            </button>
+            <span className="text-[11px] font-mono text-[#5b5030]">Press N for new</span>
+          </div>
         </div>
       </CollectionHeader>
 
@@ -691,6 +1063,60 @@ export function Notepad() {
           </div>
 
           <div className="notepad-scratchpad-actions">
+            {scratchpadOpen && (
+              <>
+                <button
+                  type="button"
+                  className="notepad-btn-ghost"
+                  onClick={() => setScratchpadRuled((p) => !p)}
+                  title="Toggle ruled lines"
+                >
+                  <AlignLeft size={13} />
+                  <span>{scratchpadRuled ? 'Ruled' : 'Plain'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="notepad-btn-ghost"
+                  onClick={() => setScratchpadMono((p) => !p)}
+                  title="Toggle monospace font"
+                >
+                  <Code size={13} />
+                  <span>{scratchpadMono ? 'Mono' : 'Sans'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="notepad-btn-ghost"
+                  onClick={() => insertTimestampAt(scratchpadRef.current, data.scratchpad, handleScratchpadChange)}
+                  title="Insert current time"
+                >
+                  <Clock size={13} />
+                  <span>Time</span>
+                </button>
+                <button
+                  type="button"
+                  className="notepad-btn-ghost"
+                  disabled={!data.scratchpad.trim()}
+                  onClick={handleCopyScratchpad}
+                >
+                  {scratchpadCopied ? <Check size={13} /> : <Copy size={13} />}
+                  <span>{scratchpadCopied ? 'Copied' : 'Copy'}</span>
+                </button>
+              </>
+            )}
+
+            <select
+              className="notepad-select"
+              style={{ minHeight: '34px', fontSize: '12px', padding: '0 8px' }}
+              value={scratchpadTargetCategory}
+              onChange={(e) => setScratchpadTargetCategory(e.target.value as NoteCategory)}
+              aria-label="Category for saved scratchpad note"
+            >
+              <option value="random">Random</option>
+              <option value="ideas">Ideas</option>
+              <option value="important">Important</option>
+              <option value="snippets">Snippets</option>
+            </select>
+
             <button
               type="button"
               className="notepad-btn-primary"
@@ -722,16 +1148,34 @@ export function Notepad() {
         </div>
 
         {scratchpadOpen && (
-          <textarea
-            ref={scratchpadRef}
-            className="notepad-scratchpad-area"
-            value={data.scratchpad}
-            onChange={(e) => handleScratchpadChange(e.target.value)}
-            placeholder="Dump random thoughts, URLs, phone numbers, quick ideas, or reminders here..."
-            aria-label="Scratchpad text"
-          />
+          <div className="notepad-scratchpad-body">
+            <textarea
+              ref={scratchpadRef}
+              className={`notepad-scratchpad-area ${scratchpadRuled ? 'is-ruled' : ''} ${scratchpadMono ? 'is-mono' : ''}`}
+              value={data.scratchpad}
+              onChange={(e) => handleScratchpadChange(e.target.value)}
+              placeholder="Dump random thoughts, URLs, phone numbers, quick ideas, or reminders here..."
+              aria-label="Scratchpad text"
+            />
+          </div>
         )}
       </section>
+
+      {/* Quick Templates */}
+      <div className="notepad-template-bar" aria-label="Quick templates">
+        <span className="notepad-template-label">Templates</span>
+        {NOTE_TEMPLATES.map((tpl) => (
+          <button
+            key={tpl.id}
+            type="button"
+            className="notepad-template-btn"
+            onClick={() => openFromTemplate(tpl)}
+          >
+            <FileText size={13} />
+            <span>{tpl.label}</span>
+          </button>
+        ))}
+      </div>
 
       {/* Filters & Controls */}
       <section className="notepad-toolbar" aria-label="Filter and organize notes">
@@ -744,8 +1188,11 @@ export function Notepad() {
                   key={cat.id}
                   type="button"
                   className="notepad-tab-btn"
-                  aria-pressed={activeCategory === cat.id}
-                  onClick={() => setActiveCategory(cat.id)}
+                  aria-pressed={!showArchived && activeCategory === cat.id}
+                  onClick={() => {
+                    setShowArchived(false);
+                    setActiveCategory(cat.id);
+                  }}
                 >
                   <Icon size={15} />
                   <span>{cat.label}</span>
@@ -753,6 +1200,16 @@ export function Notepad() {
                 </button>
               );
             })}
+            <button
+              type="button"
+              className="notepad-tab-btn"
+              aria-pressed={showArchived}
+              onClick={() => setShowArchived((prev) => !prev)}
+            >
+              <Archive size={15} />
+              <span>Archive</span>
+              <span className="notepad-tab-count">{counts.archived}</span>
+            </button>
           </div>
 
           <div className="notepad-view-toggle" role="group" aria-label="Layout mode">
@@ -779,12 +1236,14 @@ export function Notepad() {
           <label className="notepad-search">
             <Search size={16} />
             <input
+              ref={searchInputRef}
               type="search"
               placeholder="Search titles, text, tags, or checklists…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search notes"
             />
+            <span className="notepad-kbd">/</span>
           </label>
 
           <button
@@ -813,27 +1272,55 @@ export function Notepad() {
             <option value="title">Title A–Z</option>
           </select>
         </div>
+
+        {availableTags.length > 0 && (
+          <div className="notepad-tag-strip" aria-label="Filter by tag">
+            <span className="notepad-template-label">Tags</span>
+            {availableTags.map(([tag, count]) => (
+              <button
+                key={tag}
+                type="button"
+                className="notepad-tag-link"
+                aria-pressed={selectedTag === tag}
+                onClick={() => setSelectedTag((prev) => (prev === tag ? null : tag))}
+              >
+                #{tag} ({count})
+              </button>
+            ))}
+            {selectedTag && (
+              <button
+                type="button"
+                onClick={() => setSelectedTag(null)}
+                className="text-xs text-[var(--sub)] hover:text-[var(--ink)] underline ml-1"
+              >
+                Clear tag
+              </button>
+            )}
+          </div>
+        )}
       </section>
 
       {/* Empty State */}
       {filteredNotes.length === 0 ? (
         <div className="shelf-empty">
           <StickyNote size={26} />
-          <h2>{searchQuery || activeCategory !== 'all' || onlyStarred ? 'No matching notes' : 'Your notepad is empty'}</h2>
+          <h2>
+            {hasActiveFilters
+              ? showArchived && !searchQuery && !onlyStarred && !selectedTag
+                ? 'No archived notes yet'
+                : 'No matching notes'
+              : 'Your notepad is empty'}
+          </h2>
           <p>
-            {searchQuery || activeCategory !== 'all' || onlyStarred
-              ? 'Try clearing your search or switching categories.'
+            {hasActiveFilters
+              ? 'Try clearing filters or switching back to active notes.'
               : 'Capture your first idea, reminder, or random thought.'}
           </p>
           <button
             type="button"
-            onClick={
-              searchQuery || activeCategory !== 'all' || onlyStarred
-                ? resetFilters
-                : () => openNewNoteModal()
-            }
+            onClick={hasActiveFilters ? resetFilters : () => openNewNoteModal()}
           >
-            {searchQuery || activeCategory !== 'all' || onlyStarred ? 'Reset filters' : 'Create first note'}
+            {hasActiveFilters ? 'Reset filters' : 'Create first note'}
           </button>
         </div>
       ) : viewMode === 'grid' ? (
@@ -880,7 +1367,7 @@ export function Notepad() {
                 </div>
                 <p>{note.content || (note.checklist.length ? `${note.checklist.length} checklist items` : 'Empty note')}</p>
                 <span>
-                  {note.category} · {formatRelativeDate(note.updatedAt)}
+                  {note.category} · {formatRelativeDate(note.updatedAt)} · {countWords(note.content)}w
                 </span>
               </button>
             ))}
@@ -895,7 +1382,7 @@ export function Notepad() {
                     style={{ minHeight: '34px', fontSize: '12px' }}
                     value={activeDeskNote.category}
                     onChange={(e) =>
-                      updateDeskNoteField(activeDeskNote.id, 'category', e.target.value as NoteCategory)
+                      updateNoteField(activeDeskNote.id, 'category', e.target.value as NoteCategory)
                     }
                     aria-label="Note category"
                   >
@@ -910,7 +1397,7 @@ export function Notepad() {
                       <button
                         key={swatch.id}
                         type="button"
-                        onClick={() => updateDeskNoteField(activeDeskNote.id, 'color', swatch.id)}
+                        onClick={() => updateNoteField(activeDeskNote.id, 'color', swatch.id)}
                         title={swatch.label}
                         aria-label={`Color ${swatch.label}`}
                         className="w-4 h-4 rounded-full border transition-transform"
@@ -924,7 +1411,7 @@ export function Notepad() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 flex-wrap">
                   <button
                     type="button"
                     className="notepad-btn-ghost"
@@ -932,6 +1419,15 @@ export function Notepad() {
                   >
                     {deskPreview ? <PenLine size={13} /> : <Eye size={13} />}
                     <span>{deskPreview ? 'Edit' : 'Preview'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="notepad-icon-btn"
+                    onClick={() => setFocusNoteId(activeDeskNote.id)}
+                    title="Focus mode"
+                    aria-label="Open focus writer"
+                  >
+                    <Maximize2 size={15} />
                   </button>
                   <button
                     type="button"
@@ -961,6 +1457,22 @@ export function Notepad() {
                   </button>
                   <button
                     type="button"
+                    className="notepad-icon-btn"
+                    onClick={() => handleDownloadMarkdown(activeDeskNote)}
+                    title="Download as Markdown"
+                  >
+                    <Download size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className="notepad-icon-btn"
+                    onClick={() => toggleArchive(activeDeskNote.id)}
+                    title={activeDeskNote.archived ? 'Restore' : 'Archive'}
+                  >
+                    {activeDeskNote.archived ? <ArchiveRestore size={15} /> : <Archive size={15} />}
+                  </button>
+                  <button
+                    type="button"
                     className="notepad-icon-btn danger"
                     onClick={() => handleDeleteNote(activeDeskNote.id)}
                     title="Delete note"
@@ -974,10 +1486,15 @@ export function Notepad() {
                 type="text"
                 className="notepad-editor-title"
                 value={activeDeskNote.title}
-                onChange={(e) => updateDeskNoteField(activeDeskNote.id, 'title', e.target.value)}
+                onChange={(e) => updateNoteField(activeDeskNote.id, 'title', e.target.value)}
                 placeholder="Note title…"
                 aria-label="Note title"
               />
+
+              {!deskPreview &&
+                renderFormatBar(deskTextareaRef, activeDeskNote.content, (next) =>
+                  updateNoteField(activeDeskNote.id, 'content', next)
+                )}
 
               {deskPreview ? (
                 <div className="notepad-markdown-preview">
@@ -985,9 +1502,10 @@ export function Notepad() {
                 </div>
               ) : (
                 <textarea
+                  ref={deskTextareaRef}
                   className="notepad-editor-textarea"
                   value={activeDeskNote.content}
-                  onChange={(e) => updateDeskNoteField(activeDeskNote.id, 'content', e.target.value)}
+                  onChange={(e) => updateNoteField(activeDeskNote.id, 'content', e.target.value)}
                   placeholder="Write freely — supports Markdown formatting…"
                   aria-label="Note content"
                 />
@@ -1021,7 +1539,7 @@ export function Notepad() {
                       type="button"
                       className="notepad-icon-btn danger"
                       onClick={() =>
-                        updateDeskNoteField(
+                        updateNoteField(
                           activeDeskNote.id,
                           'checklist',
                           activeDeskNote.checklist.filter((c) => c.id !== item.id)
@@ -1050,28 +1568,138 @@ export function Notepad() {
                 </form>
               </div>
 
-              {/* Tags line */}
-              <div className="pt-3 border-t border-[var(--edge)] flex items-center gap-2">
-                <span className="text-xs font-mono text-[var(--sub)]">Tags:</span>
-                <input
-                  type="text"
-                  className="flex-1 bg-transparent text-xs font-mono text-[var(--ink)] outline-none"
-                  value={activeDeskNote.tags.join(', ')}
-                  onChange={(e) =>
-                    updateDeskNoteField(
-                      activeDeskNote.id,
-                      'tags',
-                      e.target.value
-                        .split(',')
-                        .map((t) => t.trim().replace(/^#/, ''))
-                        .filter(Boolean)
-                    )
-                  }
-                  placeholder="comma-separated tags…"
-                />
+              {/* Tags & Word stats line */}
+              <div className="pt-3 border-t border-[var(--edge)] flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2 flex-1 min-w-[200px]">
+                  <span className="text-xs font-mono text-[var(--sub)]">Tags:</span>
+                  <input
+                    type="text"
+                    className="flex-1 bg-transparent text-xs font-mono text-[var(--ink)] outline-none"
+                    value={activeDeskNote.tags.join(', ')}
+                    onChange={(e) =>
+                      updateNoteField(
+                        activeDeskNote.id,
+                        'tags',
+                        e.target.value
+                          .split(',')
+                          .map((t) => t.trim().replace(/^#/, ''))
+                          .filter(Boolean)
+                      )
+                    }
+                    placeholder="comma-separated tags…"
+                  />
+                </div>
+                <span className="text-xs font-mono tabular-nums text-[var(--sub)]">
+                  {countWords(activeDeskNote.content)} words · Edited {formatRelativeDate(activeDeskNote.updatedAt)}
+                </span>
               </div>
             </div>
           ) : null}
+        </div>
+      )}
+
+      {/* Full-Screen Focus / Zen Writer Overlay */}
+      {focusNote && (
+        <div className="notepad-focus-overlay" role="dialog" aria-modal="true" aria-label="Focus Writer">
+          <div className="notepad-focus-head">
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-mono uppercase tracking-widest text-[var(--sub)]">
+                {focusNote.category}
+              </span>
+              <span aria-hidden="true" className="text-[var(--sub)]">·</span>
+              <span className="text-xs font-mono tabular-nums text-[var(--sub)]">
+                {countWords(focusNote.content)} words · {Math.max(1, Math.ceil(countWords(focusNote.content) / 200))} min read
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+              {renderFormatBar(focusTextareaRef, focusNote.content, (next) =>
+                updateNoteField(focusNote.id, 'content', next)
+              )}
+
+              <div className="notepad-view-toggle" role="group" aria-label="Focus layout">
+                <button type="button" aria-pressed={focusViewMode === 'edit'} onClick={() => setFocusViewMode('edit')}>
+                  <PenLine size={13} />
+                  <span>Write</span>
+                </button>
+                <button type="button" aria-pressed={focusViewMode === 'split'} onClick={() => setFocusViewMode('split')}>
+                  <Columns2 size={13} />
+                  <span>Split</span>
+                </button>
+                <button type="button" aria-pressed={focusViewMode === 'preview'} onClick={() => setFocusViewMode('preview')}>
+                  <Eye size={13} />
+                  <span>Read</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                className="notepad-btn-ghost"
+                onClick={() => handleDownloadMarkdown(focusNote)}
+              >
+                <Download size={13} />
+                <span>.md</span>
+              </button>
+
+              <button
+                type="button"
+                className="notepad-btn-primary"
+                onClick={() => setFocusNoteId(null)}
+              >
+                <Minimize2 size={13} />
+                <span>Done (Esc)</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="notepad-focus-canvas">
+            <div className="notepad-focus-inner mb-5">
+              <input
+                type="text"
+                className="notepad-editor-title"
+                style={{ fontSize: 'clamp(26px, 3vw, 38px)' }}
+                value={focusNote.title}
+                onChange={(e) => updateNoteField(focusNote.id, 'title', e.target.value)}
+                placeholder="Note title…"
+                aria-label="Note title"
+              />
+            </div>
+
+            {focusViewMode === 'split' ? (
+              <div className="notepad-focus-split">
+                <textarea
+                  ref={focusTextareaRef}
+                  className="notepad-editor-textarea"
+                  style={{ minHeight: '62vh' }}
+                  value={focusNote.content}
+                  onChange={(e) => updateNoteField(focusNote.id, 'content', e.target.value)}
+                  placeholder="Write without distractions…"
+                  autoFocus
+                />
+                <div className="notepad-markdown-preview border-l border-[var(--edge)] pl-6">
+                  <Markdown>{focusNote.content || '*Preview updates live as you type.*'}</Markdown>
+                </div>
+              </div>
+            ) : focusViewMode === 'preview' ? (
+              <div className="notepad-focus-inner">
+                <div className="notepad-markdown-preview">
+                  <Markdown>{focusNote.content || '*Nothing written yet.*'}</Markdown>
+                </div>
+              </div>
+            ) : (
+              <div className="notepad-focus-inner">
+                <textarea
+                  ref={focusTextareaRef}
+                  className="notepad-editor-textarea"
+                  style={{ minHeight: '62vh' }}
+                  value={focusNote.content}
+                  onChange={(e) => updateNoteField(focusNote.id, 'content', e.target.value)}
+                  placeholder="Write without distractions…"
+                  autoFocus
+                />
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -1131,10 +1759,10 @@ export function Notepad() {
 
                 <div>
                   <label className="block text-xs font-mono uppercase tracking-wider text-[var(--sub)] mb-1.5">
-                    Card Accent & Flags
+                    Card Accent &amp; Flags
                   </label>
                   <div className="flex items-center justify-between gap-2 min-h-[44px] px-3 rounded-xl border border-[var(--edge)] bg-[var(--paper)]">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                       {TONE_SWATCHES.map((sw) => (
                         <button
                           key={sw.id}
@@ -1175,9 +1803,9 @@ export function Notepad() {
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                   <label className="text-xs font-mono uppercase tracking-wider text-[var(--sub)]">
-                    Note Content (Markdown supported)
+                    Note Content · {countWords(formContent)} words
                   </label>
                   <button
                     type="button"
@@ -1189,12 +1817,19 @@ export function Notepad() {
                   </button>
                 </div>
 
+                {!formPreviewMarkdown && (
+                  <div className="mb-2">
+                    {renderFormatBar(modalTextareaRef, formContent, setFormContent)}
+                  </div>
+                )}
+
                 {formPreviewMarkdown ? (
                   <div className="notepad-input notepad-markdown-preview min-h-[150px]">
                     <Markdown>{formContent || '*Nothing written yet.*'}</Markdown>
                   </div>
                 ) : (
                   <textarea
+                    ref={modalTextareaRef}
                     rows={6}
                     className="notepad-input"
                     value={formContent}
@@ -1358,6 +1993,25 @@ export function Notepad() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Undo Delete Toast */}
+      {deletedUndo && (
+        <div className="notepad-toast" role="status" aria-live="polite">
+          <span>Deleted “{deletedUndo.note.title}”</span>
+          <button type="button" onClick={handleUndoDelete} className="notepad-btn-primary">
+            <Undo2 size={13} />
+            <span>Undo</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setDeletedUndo(null)}
+            className="notepad-icon-btn"
+            aria-label="Dismiss notification"
+          >
+            <X size={14} />
+          </button>
         </div>
       )}
     </div>
