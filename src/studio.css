@@ -84,6 +84,7 @@ button:not(:disabled){cursor:pointer}
 [data-page="habit-tracker"],[data-page="life-checklist"]{--cover:#233b31;--cover-light:#d7eddd;--accent:#a8e5bd}
 [data-page="rulebook"],[data-page="daily-log"]{--cover:#3e3025;--cover-light:#f9e2ce;--accent:#f8caab}
 [data-page="memories"]{--cover:#3d2935;--cover-light:#f7dbe5;--accent:#eebbd0}
+[data-page="notepad"]{--cover:#3b3526;--cover-light:#efe2b8;--accent:#f2cf70}
 .workspace-body .module-cover{background:var(--cover);border:1px solid var(--edge);border-radius:22px;box-shadow:none;padding:clamp(18px,2.4vw,36px)}
 .module-cover h1{font-size:clamp(32px,3.7vw,62px);overflow-wrap:anywhere}
 .workspace-body .journal-date-card h1{font-size:clamp(50px,6vw,92px)}
