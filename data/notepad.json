@@ -1,4 +1,24 @@
 {
   "scratchpad": "",
-  "notes": []
+  "notes": [
+    {
+      "id": "note_1796634048514",
+      "title": "Untitled note",
+      "content": "##jaje\nJajej #hss\nJ",
+      "category": "random",
+      "pinned": false,
+      "starred": false,
+      "color": "default",
+      "tags": [],
+      "checklist": [
+        {
+          "id": "chk_1796634041359_0",
+          "text": "NNs",
+          "done": false
+        }
+      ],
+      "createdAt": "2026-12-07T09:00:48.513Z",
+      "updatedAt": "2026-12-07T09:00:48.513Z"
+    }
+  ]
 }
