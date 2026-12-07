@@ -1,0 +1,61 @@
+{
+  "scratchpad": "Quick capture area — jot down anything mid-thought, links, numbers, or reminders.",
+  "notes": [
+    {
+      "id": "note-important-1",
+      "title": "Things to keep top of mind this month",
+      "content": "1. Keep mornings distraction-free for the first 60 minutes.\n2. Review monthly expenses before the 5th.\n3. Back up important documents and project files.",
+      "category": "important",
+      "pinned": true,
+      "starred": true,
+      "color": "amber",
+      "tags": ["priorities", "monthly"],
+      "checklist": [
+        { "id": "chk-1", "text": "Review weekly goals every Sunday evening", "done": true },
+        { "id": "chk-2", "text": "Organize desktop & downloads folder", "done": false },
+        { "id": "chk-3", "text": "Schedule health checkup", "done": false }
+      ],
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "updatedAt": "2026-12-04T18:30:00.000Z"
+    },
+    {
+      "id": "note-idea-1",
+      "title": "Weekend build ideas",
+      "content": "- Personal bookmark manager with keyboard-first search\n- Minimalist workout timer with audio cues\n- Automated changelog generator from daily log highlights",
+      "category": "ideas",
+      "pinned": true,
+      "starred": false,
+      "color": "sky",
+      "tags": ["projects", "weekend"],
+      "checklist": [],
+      "createdAt": "2026-12-02T14:15:00.000Z",
+      "updatedAt": "2026-12-03T11:20:00.000Z"
+    },
+    {
+      "id": "note-random-1",
+      "title": "Books & podcasts people recommended",
+      "content": "Podcast: Founders (#312 on compounding habits)\nBook: The Art of Doing Science and Engineering\nMovie: Whiplash (rewatch)",
+      "category": "random",
+      "pinned": false,
+      "starred": false,
+      "color": "default",
+      "tags": ["media", "recommendations"],
+      "checklist": [],
+      "createdAt": "2026-12-03T20:05:00.000Z",
+      "updatedAt": "2026-12-03T20:05:00.000Z"
+    },
+    {
+      "id": "note-snippet-1",
+      "title": "Useful terminal & git reminders",
+      "content": "git status -sb\ngit log --oneline -n 10\n\nRemember: commit small, meaningful slices rather than giant end-of-day dumps.",
+      "category": "snippets",
+      "pinned": false,
+      "starred": true,
+      "color": "emerald",
+      "tags": ["git", "cli"],
+      "checklist": [],
+      "createdAt": "2026-12-04T10:40:00.000Z",
+      "updatedAt": "2026-12-04T10:40:00.000Z"
+    }
+  ]
+}
