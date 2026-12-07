@@ -48,7 +48,8 @@ const MODULE_OPTIONS = [
   { id: 'planning', name: 'Planning' },
   { id: 'wealth', name: 'Wealth' },
   { id: 'rulebook', name: 'Rulebook' },
-  { id: 'knowledge-vault', name: 'Knowledge Vault' }
+  { id: 'knowledge-vault', name: 'Knowledge Vault' },
+  { id: 'notepad', name: 'Notepad' }
 ];
 
 const PRESETS: Array<{
