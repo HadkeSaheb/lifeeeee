@@ -1,4 +1,20 @@
 {
-  "scratchpad": "Quick capture area — jot down anything mid-thought, links, numbers, or reminders.",
-  "notes": []
+  "scratchpad": "",
+  "notes": [
+    {
+      "id": "note_1796633766820",
+      "title": "Quick capture area — jot down anything mid-thought",
+      "content": "Quick capture area — jot down anything mid-thought",
+      "category": "random",
+      "pinned": false,
+      "starred": false,
+      "color": "amber",
+      "tags": [
+        "quick-capture"
+      ],
+      "checklist": [],
+      "createdAt": "2026-12-07T08:56:06.820Z",
+      "updatedAt": "2026-12-07T08:56:06.820Z"
+    }
+  ]
 }
