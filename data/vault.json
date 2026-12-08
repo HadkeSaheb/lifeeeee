@@ -1,19 +1,28 @@
 {
   "books": [],
-  "skills": [],
-  "mentalModels": [
+  "skills": [
     {
-      "id": "v_1796732918835",
-      "title": "hyht5",
+      "id": "v_1796732971477",
+      "title": "h6y5tr4vt4r",
       "category": "Self-Growth",
-      "coreIdea": "hatsr",
-      "origin": "hwrtra",
-      "application": "",
-      "tags": [
-        "Strategy",
-        "Logic"
+      "level": "Intermediate",
+      "progress": 0,
+      "target": "v5t4",
+      "milestones": [
+        {
+          "name": "Foundational Concepts",
+          "completed": false
+        },
+        {
+          "name": "Intermediate Application",
+          "completed": false
+        }
+      ],
+      "resources": [
+        "Recommended Reading / Course"
       ]
     }
   ],
+  "mentalModels": [],
   "quotes": []
 }
