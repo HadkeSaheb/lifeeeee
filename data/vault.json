@@ -1,6 +1,19 @@
 {
   "books": [],
   "skills": [],
-  "mentalModels": [],
+  "mentalModels": [
+    {
+      "id": "v_1796732918835",
+      "title": "hyht5",
+      "category": "Self-Growth",
+      "coreIdea": "hatsr",
+      "origin": "hwrtra",
+      "application": "",
+      "tags": [
+        "Strategy",
+        "Logic"
+      ]
+    }
+  ],
   "quotes": []
 }
