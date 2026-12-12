@@ -20,7 +20,7 @@ export interface GitHubConfig {
 
 export const GITHUB_CONFIG: GitHubConfig = {
   // ⬇️ REPLACE THIS EXAMPLE TOKEN WITH YOUR REAL GITHUB PERSONAL ACCESS TOKEN (PAT)
-  token: 'github_key',
+  token: 'guthub_key',
   
   // Your GitHub account username
   owner: 'ownername',
