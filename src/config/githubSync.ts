@@ -20,13 +20,13 @@ export interface GitHubConfig {
 
 export const GITHUB_CONFIG: GitHubConfig = {
   // ⬇️ REPLACE THIS EXAMPLE TOKEN WITH YOUR REAL GITHUB PERSONAL ACCESS TOKEN (PAT)
-  token: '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',
+  token: 'github_key',
   
   // Your GitHub account username
-  owner: 'atharvahadke',
+  owner: 'ownername',
   
   // Your GitHub repository name
-  repo: 'LifeOSV3.0',
+  repo: 'reponame',
   
   // Target git branch (usually 'main' or 'master')
   branch: 'main',
